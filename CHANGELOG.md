@@ -5,6 +5,14 @@
 
 ## [Unreleased]
 
+### 质量
+
+- **AI 组件测试补全**（26 例）：AiWriter（开关/配置/流式取消/错误重试/插入文档/Esc 关闭）、
+  AiSelectionMenu（操作按钮/风格转换/流式停止/错误重试/去设置/浮层外关闭）、
+  aiOptionIcon（9 种图标映射/无效 name 不崩溃）
+- **UI 原语测试补全**（28 例）：Toast（自动消失/多条/撤销 action）、ContextMenu（键盘导航/焦点管理/外部关闭）、
+  ConfirmDialog（danger 变体默认聚焦取消/遮罩关闭）、LinkDialog（URL 校验/Enter 提交/空值禁用）
+- **icon-only 按钮可访问名补全**：AiWriter 关闭按钮、SearchPanel 关闭按钮补 aria-label
 ### 体验
 
 - **标题和正文区分不明显**（用户反馈）：文档标题此前固定 32px，正文基准字号调大到

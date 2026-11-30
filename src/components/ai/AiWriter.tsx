@@ -107,7 +107,7 @@ export default function AiWriter({ isOpen, onClose, onInsert }: AiWriterProps): 
             <span className="ai-icon"><IconSparkle size={18} /></span>
             <h2>AI 帮你写</h2>
           </div>
-          <button className="ai-writer-close" onClick={onClose}>✕</button>
+          <button className="ai-writer-close" onClick={onClose} aria-label="关闭 AI 写作面板">✕</button>
         </div>
 
         {/* 主体内容 */}

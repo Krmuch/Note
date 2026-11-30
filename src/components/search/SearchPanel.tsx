@@ -471,7 +471,7 @@ export default function SearchPanel({ isOpen, onClose }: SearchPanelProps): Reac
             <IconFilter size={14} /> 筛选
           </button>
           
-          <button className="search-close" onClick={onClose}>×</button>
+          <button className="search-close" onClick={onClose} aria-label="关闭搜索">×</button>
         </div>
 
         {/* 搜索语法说明（S5）：语法早就实现（-排除 / "精确" / 多词与），但此前界面零提示，

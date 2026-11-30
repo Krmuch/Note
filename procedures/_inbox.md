@@ -27,3 +27,5 @@ AI-流式超时取消与草稿表单 / 验证-脚本跑旧产物与Electron入�
 - [2026-11-20] 测试里调用会 fire-and-forget 写盘的 handler（如 notes:save 触发的备份副本）后，afterEach 删临时目录会与其竞态：慢负载下写入落到 rm 之后 → fs.rm 报 ENOTEMPTY（挂在 afterEach 而不是测试体，极易误判为逻辑回归）。修法双保险：测试内等写入落地（waitForBackup 轮询）+ rm 加 maxRetries/retryDelay。（lead 亲踩）
 - [2026-11-21] CSS/组件改动后跑 `vite preview` 冒烟测到的是**上一次构建的 dist/**，样式改动全都不生效（数值断言全显示旧值，极易误判为代码没改对）。改完必须先 `npm run build` 再起 preview。（lead 亲踩）
 - [2026-11-21] run_code 里 edit/write 的 new_string 用双引号 JS 字符串时，注释文本里的直引号 `"` 会截断字符串 → 整个程序词法失败、**0 处落盘**（不是部分成功）。中文注释一律用全角引号「」。（与既有 backticks 坑同族）
+- [2026-11-30] React 19 中函数组件返回 `undefined` 不再抛「Nothing was returned from render」，RTL render() 不 throw、静默渲染为空——写「非法输入应抛错」类测试前先用探针核实真实行为，别按 React 18 记忆断言。（test-ai 上报）
+- [2026-11-30] 测试环境-Node26 localStorage 全局 undefined 遮蔽 jsdom：vitest 里 `localStorage.clear()` 报 Cannot read properties of undefined，加 `NODE_OPTIONS=--localstorage-file=<临时文件>` 即绿；或降 Node 版本。（test-ui 上报）

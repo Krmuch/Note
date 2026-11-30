@@ -57,7 +57,7 @@ const writesTo = (spy: { mock: { calls: unknown[][] } }): number =>
 describe('persistExpanded 的 effect 依赖稳定性', () => {
   it('正文击键（id 集不变）不重复写回展开态', () => {
     vi.useFakeTimers()
-    const setItemSpy = vi.spyOn(Storage.prototype, 'setItem')
+    const setItemSpy = vi.spyOn(localStorage, 'setItem')
     const notebook = buildNotebook([
       doc({ id: 'a', title: 'A', content: 'v1' }),
       doc({ id: 'b', title: 'B', content: 'v1' }),
@@ -92,7 +92,7 @@ describe('persistExpanded 的 effect 依赖稳定性', () => {
 
   it('增删文档（id 集变化）才触发写回', () => {
     vi.useFakeTimers()
-    const setItemSpy = vi.spyOn(Storage.prototype, 'setItem')
+    const setItemSpy = vi.spyOn(localStorage, 'setItem')
     const notebook = buildNotebook([doc({ id: 'a', title: 'A' })])
     const { rerender } = renderTree(notebook)
     act(() => {

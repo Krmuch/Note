@@ -38,7 +38,9 @@ describe('shouldShowOnboarding', () => {
   })
 
   it('存储不可用时不展示（避免每次启动都弹）', () => {
-    const spy = vi.spyOn(Storage.prototype, 'getItem').mockImplementation(() => {
+    // 监听 localStorage 对象本身（而非 Storage.prototype）：
+    // Node 26 无 --localstorage-file 时 localStorage 是 polyfill 而非 Storage 实例
+    const spy = vi.spyOn(localStorage, 'getItem').mockImplementation(() => {
       throw new Error('storage disabled')
     })
     expect(shouldShowOnboarding({ notebooks: seedNotebooks, recentViewsCount: 0 })).toBe(false)
