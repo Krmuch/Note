@@ -1,7 +1,7 @@
 {
   "name": "pickpage",
   "private": true,
-  "version": "1.1.0",
+  "version": "1.1.1",
   "description": "拾页（PickPage）—— 本地优先的桌面笔记应用：知识库 → 文档树 → Markdown 编辑",
   "author": "拾页",
   "type": "module",
