@@ -290,8 +290,20 @@ select {
   background-color: var(--bg-primary);
   border: 1px solid var(--border-color);
   border-radius: var(--border-radius-md);
-  padding: 4px 8px;
+  /* #6 去掉系统默认箭头（各平台样式不一），换统一的 chevron；
+     右侧留出箭头位，避免文字压住图标。 */
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%238c8c8c' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 8px center;
+  padding: 4px 26px 4px 8px;
   font-size: var(--font-size-md);
+  cursor: pointer;
+  transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+select:hover:not(:disabled) {
+  border-color: var(--text-tertiary);
 }
 
 select:focus:not(:focus-visible) {
@@ -313,11 +325,27 @@ textarea {
 /* ---------- 统一交互状态反馈 ---------- */
 
 /* 全局键盘焦点环：解决多处 outline: none 之后键盘导航看不到焦点的问题。
-   仅在键盘操作时显示，鼠标点击不出现难看的轮廓。 */
+   仅在键盘操作时显示，鼠标点击不出现难看的轮廓。
+
+   2px 实心 + 外扩 2px 在暗色主题下会变成刺眼的亮蓝框（尤其落在
+   文档栏/编辑器这类大容器上时）。改用半透明主色 + 内缩，
+   既保持可见（对比度仍达标），又不会像报错态。 */
 :focus-visible {
-  outline: 2px solid var(--primary-400);
-  outline-offset: 2px;
+  outline: 2px solid color-mix(in srgb, var(--primary-400) 70%, transparent);
+  outline-offset: 1px;
   border-radius: var(--radius-sm);
+}
+
+/* 大容器（可聚焦的列表/树/编辑区）用内缩细环：外扩的环会溢出圆角卡片，
+   在三栏布局里形成"整栏被描边"的观感。 */
+.docs-sidebar:focus-visible,
+.main-sidebar:focus-visible,
+.editor-panel:focus-visible,
+.rich-editor:focus-visible,
+.doc-tree:focus-visible {
+  outline: 1.5px solid color-mix(in srgb, var(--primary-400) 55%, transparent);
+  outline-offset: -2px;
+  border-radius: inherit;
 }
 
 /* 所有按钮类交互元素的通用状态：hover / active / disabled */

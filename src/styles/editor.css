@@ -580,10 +580,13 @@
 }
 
 .toolbar-divider {
+  /* #4 分组语义化：分隔线淡、间距宽 —— 靠留白分组而不是靠线。
+     旧值 1px 满色线 + 4px 间距在 20+ 图标里几乎看不见，
+     工具栏读起来像一整排无分组按钮。 */
   width: 1px;
-  height: 18px;
-  background: var(--border-color);
-  margin: 0 var(--space-1);
+  height: 16px;
+  background: color-mix(in srgb, var(--border-color) 70%, transparent);
+  margin: 0 var(--space-3);
   flex-shrink: 0;
 }
 

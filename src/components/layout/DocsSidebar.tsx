@@ -587,6 +587,24 @@ export const DocsSidebar: React.FC<DocsSidebarProps> = ({
                 />
                 </PanelBoundary>
               )}
+              {/*
+                #2 有文档时的底部新建入口：文档少时树下方大片空白像"没做完的页面"，
+                虚线按钮既填补空白，又给"在列表末尾继续写"一个符合直觉的落点。
+                过滤/搜索态下隐藏 —— 那种情况下新建会立刻被过滤掉，看着像没生效。
+              */}
+              {!searchText && tagFilter.length === 0 && activeNotebook.docs.length > 0 && (
+                <button
+                  type="button"
+                  className="docs-add-footer"
+                  onClick={() => {
+                    const docId = createDoc(activeNotebookId, null);
+                    if (docId) handleViewDoc(activeNotebookId, docId);
+                  }}
+                >
+                  <IconPlus size={14} />
+                  <span>新建文档</span>
+                </button>
+              )}
             </>
           )}
         </>

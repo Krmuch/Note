@@ -165,9 +165,12 @@
 /* ---------- 引用 ---------- */
 
 .rich-editor blockquote {
-  margin: 0 0 var(--space-3);
-  padding: var(--space-2) var(--space-4);
+  /* #5 引用块质感：底色 + 圆角让它成为"被引用的一整块"，
+     而不是 Markdown 裸渲染的左竖线。竖线改细并与圆角对齐。 */
+  margin: 0 0 var(--space-4);
+  padding: var(--space-3) var(--space-4);
   border-left: 3px solid var(--primary-300);
+  border-radius: 0 var(--radius-md) var(--radius-md) 0;
   background: var(--bg-secondary);
   color: var(--text-secondary);
 }

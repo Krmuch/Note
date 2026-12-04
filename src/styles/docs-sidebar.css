@@ -30,7 +30,8 @@
    */
   background: var(--bg-primary);
   /* 与相邻的竖向分隔线（--border-color）取同色，否则 T 形接缝处一深一浅 */
-  border-bottom: 1px solid var(--border-color);
+  /* #1 分隔线改淡：1px 满色线在三栏并排时形成密集竖纹，改用半透明 */
+  border-bottom: 1px solid color-mix(in srgb, var(--border-color) 60%, transparent);
 }
 
 /* ---------- 紧凑窗口：文档列表收起为窄条 ---------- */
@@ -339,6 +340,32 @@
 
 .docs-empty span {
   font-size: var(--font-size-sm);
+}
+
+/* #2 底部新建入口：虚线 + 低对比，存在感低于列表项（它是补充入口不是主操作），
+   但在文档少时能填住树下方的大片空白。hover 才提亮。 */
+.docs-add-footer {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  width: calc(100% - var(--space-6));
+  margin: var(--space-3) auto var(--space-4);
+  padding: var(--space-2) var(--space-3);
+  border: 1px dashed var(--border-color);
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--text-tertiary);
+  font-size: var(--font-size-sm);
+  cursor: pointer;
+  transition: color var(--transition-fast), border-color var(--transition-fast),
+    background var(--transition-fast);
+}
+
+.docs-add-footer:hover {
+  color: var(--text-secondary);
+  border-color: var(--text-tertiary);
+  background: var(--bg-hover);
 }
 
 .doc-item {
