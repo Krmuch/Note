@@ -216,7 +216,9 @@ export default function TagPanel({ isOpen, onClose, embedded = false }: TagPanel
       <div key={tag.id}>
         <div 
           className={`tag-item ${selectedTags.includes(tag.id) ? 'selected' : ''}`}
-          style={{ paddingLeft: `${depth * 16 + 8}px` }}
+          /* #3 标签色传给整行：CSS 用它画左侧色条与淡底，
+             让标签列表从「色点 + 文字」变成有色块性格的卡片。 */
+          style={{ paddingLeft: `${depth * 16 + 8}px`, '--tag-color': tag.color } as React.CSSProperties}
           onClick={() => toggleSelectTag(tag.id)}
         >
           <input

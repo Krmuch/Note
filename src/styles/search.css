@@ -571,9 +571,12 @@
   white-space: nowrap;
 }
 
+/* #6 命中词加重：底色 + 字重 + 主色文字三重信号，
+   让匹配位置在一行结果里一眼可辨（此前只有淡黄底，与上下文区分弱）。 */
 .result-title mark {
   background: var(--warning-100);
   color: var(--text-primary);
+  font-weight: 600;
   padding: 0 2px;
   border-radius: 2px;
 }
@@ -590,10 +593,11 @@
 
 .result-preview mark {
   background: var(--warning-100);
-  color: var(--text-primary);
+  /* 预览行本身是 tertiary 灰，命中处提回 secondary 灰 + 600 字重 */
+  color: var(--text-secondary);
   padding: 0 2px;
   border-radius: 2px;
-  font-weight: 500;
+  font-weight: 600;
 }
 
 /* P1-6：结果行的「知识库 › 父文档」路径，同名文档靠它分辨在哪个库 */

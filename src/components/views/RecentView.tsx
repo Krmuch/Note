@@ -7,6 +7,23 @@ import { EmptyState } from '@/components/common/EmptyState'
 import { IconClock, IconClose, IconDocument, IconSearch } from '@/components/common/Icon'
 import { formatRelativeTime } from '@/utils/formatters'
 
+/**
+ * #11 正文摘要：列表项只显示标题时信息量太低，用户认不出哪篇是哪篇。
+ * 剥掉 Markdown 记号后取前 90 字，够认人又不撑爆卡片。
+ */
+function extractExcerpt(content: string | undefined): string {
+  if (!content) return ''
+  const plain = content
+    .replace(/```[\s\S]*?```/g, ' ') // 代码块整段去掉（对认文档没帮助且占位）
+    .replace(/^#{1,6}\s+/gm, '') // 标题记号
+    .replace(/!\[[^\]]*\]\([^)]*\)/g, '') // 图片
+    .replace(/\[([^\]]*)\]\([^)]*\)/g, '$1') // 链接留文字
+    .replace(/[*_`>|]/g, '') // 强调/引用/表格记号
+    .replace(/\s+/g, ' ')
+    .trim()
+  return plain.length > 90 ? `${plain.slice(0, 90)}…` : plain
+}
+
 interface RecentViewProps {
   recentViews: RecentViewEntry[]
   onViewDoc: (notebookId: string, docId: string) => void
@@ -33,7 +50,7 @@ export default function RecentView({ recentViews, onViewDoc, onGoToDocs }: Recen
 
   /** id → 文档与所属知识库；一次建表，避免每条最近记录都线性查找 */
   const lookup = useMemo(() => {
-    const map = new Map<string, { docId: string; title: string; notebookId: string; notebookTitle: string; updatedAt: string }>()
+    const map = new Map<string, { docId: string; title: string; notebookId: string; notebookTitle: string; updatedAt: string; excerpt: string }>()
     for (const notebook of notebooks) {
       for (const doc of notebook.docs) {
         map.set(`${notebook.id}:${doc.id}`, {
@@ -42,6 +59,7 @@ export default function RecentView({ recentViews, onViewDoc, onGoToDocs }: Recen
           notebookId: notebook.id,
           notebookTitle: notebook.title,
           updatedAt: doc.updatedAt,
+          excerpt: extractExcerpt(doc.content),
         })
       }
     }
@@ -59,6 +77,7 @@ export default function RecentView({ recentViews, onViewDoc, onGoToDocs }: Recen
       notebookTitle: string
       updatedAt: string
       viewedAt: string
+      excerpt: string
     }[] = []
 
     for (const view of recentViews) {
@@ -75,6 +94,42 @@ export default function RecentView({ recentViews, onViewDoc, onGoToDocs }: Recen
   const handleOpen = (notebookId: string, docId: string): void => {
     onViewDoc(notebookId, docId)
   }
+
+  /**
+   * #2 按浏览时间分组：列表页最有效的视觉锚点 —— 平铺的 N 行看不出
+   * 「今天 / 本周 / 更早」的时间结构，用户只能逐行读时间戳。
+   * 分组用 viewedAt（最近打开时间），与列表的排序依据一致。
+   */
+  const grouped = useMemo(() => {
+    const now = new Date()
+    const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime()
+    const startOfYesterday = startOfToday - 86400000
+    const startOfWeek = startOfToday - 6 * 86400000
+    const startOfMonth = startOfToday - 29 * 86400000
+
+    const groups: { label: string; items: typeof items }[] = []
+    const order = ['今天', '昨天', '本周', '本月', '更早']
+    const bucket = new Map<string, typeof items>()
+
+    for (const item of items) {
+      const t = new Date(item.viewedAt).getTime()
+      const label =
+        t >= startOfToday ? '今天'
+        : t >= startOfYesterday ? '昨天'
+        : t >= startOfWeek ? '本周'
+        : t >= startOfMonth ? '本月'
+        : '更早'
+      const list = bucket.get(label)
+      if (list) list.push(item)
+      else bucket.set(label, [item])
+    }
+
+    for (const label of order) {
+      const list = bucket.get(label)
+      if (list && list.length > 0) groups.push({ label, items: list })
+    }
+    return groups
+  }, [items])
 
   return (
     <main className="editor-panel">
@@ -123,23 +178,34 @@ export default function RecentView({ recentViews, onViewDoc, onGoToDocs }: Recen
           )
         ) : (
           <div className="recent-list">
-            {items.map((item) => (
-              <button
-                key={item.key}
-                type="button"
-                className={`recent-item ${activeDocId === item.docId ? 'active' : ''}`}
-                onClick={() => handleOpen(item.notebookId, item.docId)}
-                title={`${item.notebookTitle} › ${item.title}`}
-              >
-                <span className="recent-item-icon" aria-hidden="true"><IconDocument size={16} /></span>
-                <span className="recent-item-main">
-                  <span className="recent-item-title">{item.title}</span>
-                  <span className="recent-item-meta">
-                    {item.notebookTitle} · 打开于 {formatRelativeTime(item.viewedAt)}
-                  </span>
-                </span>
-                <span className="recent-item-time">{formatRelativeTime(item.updatedAt)}</span>
-              </button>
+            {grouped.map((group) => (
+              <section key={group.label} className="recent-group">
+                <h3 className="recent-group-title">
+                  <span>{group.label}</span>
+                  <span className="recent-group-count">{group.items.length}</span>
+                </h3>
+                {group.items.map((item) => (
+                  <button
+                    key={item.key}
+                    type="button"
+                    className={`recent-item ${activeDocId === item.docId ? 'active' : ''}`}
+                    onClick={() => handleOpen(item.notebookId, item.docId)}
+                    title={`${item.notebookTitle} › ${item.title}`}
+                  >
+                    <span className="recent-item-icon" aria-hidden="true"><IconDocument size={16} /></span>
+                    <span className="recent-item-main">
+                      <span className="recent-item-title">{item.title}</span>
+                      {item.excerpt && (
+                        <span className="recent-item-excerpt">{item.excerpt}</span>
+                      )}
+                      <span className="recent-item-meta">
+                        {item.notebookTitle} · 打开于 {formatRelativeTime(item.viewedAt)}
+                      </span>
+                    </span>
+                    <span className="recent-item-time">{formatRelativeTime(item.updatedAt)}</span>
+                  </button>
+                ))}
+              </section>
             ))}
           </div>
         )}

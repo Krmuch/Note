@@ -216,22 +216,35 @@
 /* ---------- 表格 ---------- */
 
 .rich-editor table {
-  margin: 0 0 var(--space-3);
+  margin: 0 0 var(--space-4);
   border-collapse: collapse;
   width: 100%;
   font-size: 0.95em;
 }
 
+/* #9 横线表：去掉竖线只留行分隔 + 表头淡底。
+   实线网格在中文正文里视觉重量过大、与整体扁平风格冲突；
+   横线表读起来更轻，也更像成熟文档工具的表格。 */
 .rich-editor th,
 .rich-editor td {
   padding: var(--space-2) var(--space-3);
-  border: 1px solid var(--border-color);
+  border: none;
+  border-bottom: 1px solid var(--border-secondary);
   text-align: left;
 }
 
 .rich-editor th {
   background: var(--bg-secondary);
+  border-bottom: 1px solid var(--border-color);
   font-weight: 600;
+}
+
+.rich-editor tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.rich-editor tbody tr:hover td {
+  background: var(--bg-mask);
 }
 
 /* ---------- 分割线 ---------- */

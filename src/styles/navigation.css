@@ -21,7 +21,9 @@
   flex-direction: column;
   width: min(600px, 92vw);
   max-height: 60vh;
-  border-radius: var(--border-radius-xl);
+  /* #4 浮层感：圆角升到 2xl 档 + 半透明边框，让面板与内容层明确分离 */
+  border-radius: var(--radius-2xl, 16px);
+  border: 1px solid color-mix(in srgb, var(--border-color) 70%, transparent);
   background: var(--bg-elevated);
   box-shadow: var(--shadow-xl);
   overflow: hidden;
@@ -62,14 +64,18 @@
   width: 100%;
   padding: var(--space-2) var(--space-4);
   border: none;
+  border-left: 2px solid transparent;
   background: transparent;
   color: var(--text-primary);
   text-align: left;
   cursor: pointer;
+  transition: background var(--transition-fast), border-color var(--transition-fast);
 }
 
+/* #4 选中行：左指示条 + 淡底，比整行铺色更克制，且与侧栏选中语言一致 */
 .quick-open-item.active {
   background: var(--primary-50);
+  border-left-color: var(--primary-500);
 }
 
 .quick-open-title {
@@ -122,8 +128,11 @@
   flex: 0 1 auto;
   gap: var(--space-1, 4px);
   min-width: 0;
-  font-size: var(--font-size-sm);
+  /* #10 面包屑弱化：它是导航线索而非内容，字号与灰度都退一档，
+     让下方的文档标题成为编辑区唯一的视觉焦点。 */
+  font-size: var(--font-size-xs);
   color: var(--text-tertiary);
+  opacity: 0.85;
 }
 
 .doc-breadcrumb-item {

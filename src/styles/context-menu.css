@@ -8,7 +8,8 @@
   border-radius: var(--radius-xl);
   box-shadow: var(--shadow-lg);
   padding: var(--space-1) 0;
-  min-width: 190px;
+  /* #5 定宽：菜单宽度随内容抖动会在连续操作时显得不稳 */
+  min-width: 200px;
   z-index: 1000;
   border: 1px solid var(--border-color);
   animation: scaleIn var(--transition-fast);
@@ -18,9 +19,12 @@
 .context-menu-item {
   display: flex;
   align-items: center;
-  gap: var(--space-2);
+  gap: var(--space-3);
   width: 100%;
-  padding: var(--space-1) var(--space-3);
+  /* #5 统一项高 36px（8px 栅格）：此前 padding 撑出的高度随字号浮动，
+     有图标与无图标的项高度不一致，菜单看起来参差。 */
+  height: 36px;
+  padding: 0 var(--space-3);
   border: none;
   background: transparent;
   color: var(--text-primary);

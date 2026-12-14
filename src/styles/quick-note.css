@@ -28,14 +28,16 @@
 
 .quick-note-input-area {
   background: var(--bg-primary);
-  border: 1px solid var(--border-color);
+  border: 1px dashed var(--border-color);
   border-radius: var(--radius-xl);
   padding: var(--space-4);
   margin-bottom: var(--space-6);
   transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
 }
 
+/* 虚线表示「可以往这里写」；聚焦时变实线 + 主色环，明确进入输入态 */
 .quick-note-input-area:focus-within {
+  border-style: solid;
   border-color: var(--border-active);
   box-shadow: 0 0 0 2px var(--primary-50);
 }
@@ -151,17 +153,22 @@
   color: var(--text-tertiary);
 }
 
+/* #7 便签性格：小记是随手记的碎念，不是文档 ——
+   给它一层暖色淡底与左侧色条，让它和「文档列表」在视觉上区分开。
+   用 warning 色系做 6% 透明铺底，暗色主题下自动跟随色阶。 */
 .quick-note-item {
-  background: var(--bg-primary);
-  border: 1px solid var(--border-color);
+  background: color-mix(in srgb, var(--warning-500) 6%, var(--bg-primary));
+  border: 1px solid color-mix(in srgb, var(--warning-500) 22%, var(--border-color));
+  border-left: 3px solid color-mix(in srgb, var(--warning-500) 60%, transparent);
   border-radius: var(--radius-xl);
   padding: var(--space-4);
   transition: all var(--transition-fast);
 }
 
 .quick-note-item:hover {
-  border-color: var(--primary-300);
-  box-shadow: var(--shadow-sm);
+  border-color: color-mix(in srgb, var(--warning-500) 45%, var(--border-color));
+  box-shadow: var(--shadow-md);
+  transform: translateY(-1px);
 }
 
 .quick-note-item-content {
